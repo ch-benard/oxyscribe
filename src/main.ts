@@ -9,6 +9,7 @@ import { initSplitter } from "./splitter";
 import { appTitle, strings, welcomeDocument } from "./strings";
 import { initTheme } from "./theme";
 import { initToolbar } from "./toolbar";
+import { initView } from "./view";
 
 window.addEventListener("DOMContentLoaded", () => {
   const layout = document.querySelector<HTMLElement>(".workspace")!;
@@ -35,16 +36,7 @@ window.addEventListener("DOMContentLoaded", () => {
   void preview.render(editor.getDocument());
   void invoke("set_modified", { modified: false });
 
-  // Keep at least one pane visible; restore the check mark when blocked.
-  const toggleEditor = () => {
-    const hide = !layout.classList.contains("editor-hidden");
-    if (hide && layout.classList.contains("preview-hidden")) {
-      void invoke("set_view_checked", { id: "toggle_editor", checked: true });
-      return;
-    }
-    layout.classList.toggle("editor-hidden", hide);
-    if (!hide) editor.view.focus();
-  };
+  const view = initView(layout, () => editor.view.focus());
 
   syncScroll(editor.view.scrollDOM, previewPane);
   initSplitter(layout, splitter);
@@ -56,10 +48,9 @@ window.addEventListener("DOMContentLoaded", () => {
     actions,
     editor,
     initTheme(editor),
-    initToolbar(toolbarRoot, editor.view, toggleEditor),
+    initToolbar(toolbarRoot, editor.view, () => view.toggleEditor()),
     initPreferences(() => editor.view.focus()),
-    layout,
-    toggleEditor,
+    view,
   );
   editor.view.focus();
 });
