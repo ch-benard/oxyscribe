@@ -3,7 +3,8 @@ import { Compartment, EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { languages } from "@codemirror/language-data";
-import { oneDark } from "@codemirror/theme-one-dark";
+import { oneDarkTheme } from "@codemirror/theme-one-dark";
+import { markdownHighlighting } from "./highlight";
 import { formattingKeymap } from "./keymap";
 import { strings } from "./strings";
 
@@ -29,12 +30,13 @@ export function createEditor(
     formattingKeymap(),
     basicSetup,
     markdown({ base: markdownLanguage, codeLanguages: languages }),
+    markdownHighlighting,
     EditorView.lineWrapping,
     label.of(labelAttributes()),
     EditorView.updateListener.of((update) => {
       if (update.docChanged) onChange(update.state.doc.toString());
     }),
-    theme.of(dark ? oneDark : []),
+    theme.of(dark ? oneDarkTheme : []),
   ];
   const view = new EditorView({ parent, state: EditorState.create({ doc, extensions: extensions() }) });
 
@@ -47,7 +49,7 @@ export function createEditor(
     },
     setDarkTheme(value) {
       dark = value;
-      view.dispatch({ effects: theme.reconfigure(dark ? oneDark : []) });
+      view.dispatch({ effects: theme.reconfigure(dark ? oneDarkTheme : []) });
     },
     refreshLabels() {
       view.dispatch({ effects: label.reconfigure(labelAttributes()) });
