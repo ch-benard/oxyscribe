@@ -11,7 +11,7 @@ import { initTheme } from "./theme";
 import { initToolbar } from "./toolbar";
 import { initView } from "./view";
 
-window.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("DOMContentLoaded", async () => {
   const layout = document.querySelector<HTMLElement>(".workspace")!;
   const editorPane = layout.querySelector<HTMLElement>(".editor-pane")!;
   const previewPane = layout.querySelector<HTMLElement>(".preview-pane")!;
@@ -28,7 +28,9 @@ window.addEventListener("DOMContentLoaded", () => {
   applyLabels();
 
   const preview = createPreview(previewPane);
-  const editor = createEditor(editorPane, welcomeDocument, (doc) => {
+  // File passed on the command line (double-click in a file manager); read errors are shown by Rust.
+  const startupDocument = await invoke<string | null>("open_startup_document").catch(() => null);
+  const editor = createEditor(editorPane, startupDocument ?? welcomeDocument, (doc) => {
     preview.scheduleRender(doc);
     actions.markModified();
   });
