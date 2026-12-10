@@ -64,6 +64,20 @@ Exported HTML and printed PDFs always use the light theme.
 - Work on a feature branch and open pull requests against **`develop`**.
 - CI (GitHub Actions) runs the frontend build, `cargo fmt`, `cargo clippy` and `cargo test` on every pull request.
 
+## Releasing
+
+Releases are cut with two GitHub Actions workflows:
+
+1. **Prepare Release** (manual): Actions → *Prepare Release* → *Run workflow*, enter the new version (e.g. `0.2.0`, without the `v` prefix). The workflow:
+   - bumps the version in `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `src-tauri/Cargo.lock`,
+   - pushes the `chore(release): v…` commit to `develop`,
+   - opens the release PR `develop` → `main` (or updates an existing one).
+2. **Release** (automatic): runs when the release PR is merged into `main`. It reads the version from `tauri.conf.json`, skips if the tag already exists, then builds the Windows, Linux and macOS installers and attaches them to a new GitHub release tagged `v…`.
+
+Prerequisite: in **Settings → Actions → General → Workflow permissions**, enable *Allow GitHub Actions to create and approve pull requests*, otherwise the release PR cannot be created.
+
+Note: commits pushed by `GITHUB_TOKEN` do not trigger workflow runs, so CI checks may not appear on the release PR. If `main` requires passing checks, close and reopen the PR (or push a commit manually) to trigger them.
+
 ## Recommended IDE setup
 
 [VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
