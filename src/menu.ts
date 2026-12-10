@@ -8,6 +8,7 @@ import type { Preferences } from "./preferences";
 import type { ThemeController } from "./theme";
 import type { Toolbar } from "./toolbar";
 import type { ViewController } from "./view";
+import { menuItemFor, needsMenuShortcuts } from "./menu-shortcuts";
 
 /** Runs the native menu items (built in `src-tauri/src/menu.rs`). */
 export function initMenu(
@@ -46,5 +47,18 @@ export function initMenu(
   };
 
   void listen<string>("menu", (event) => handlers[event.payload]?.());
+  if (needsMenuShortcuts) {
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        const id = menuItemFor(event);
+        if (!id) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (!event.repeat) handlers[id]();
+      },
+      { capture: true },
+    );
+  }
   void listen("close-requested", () => actions.quit());
 }
