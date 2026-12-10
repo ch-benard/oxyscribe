@@ -13,13 +13,13 @@ const MENU_SHORTCUTS: Record<string, string> = {
   quit: "Ctrl+Q",
   cycle_theme: "Ctrl+Shift+T",
   toggle_editor: "Ctrl+Shift+P",
-  toggle_preview: "Ctrl+Backslash",
+  toggle_preview: "Ctrl+\\",
 };
 
-type KeyPress = Pick<KeyboardEvent, "key" | "code" | "ctrlKey" | "shiftKey" | "altKey" | "metaKey">;
+type KeyPress = Pick<KeyboardEvent, "key" | "ctrlKey" | "shiftKey" | "altKey" | "metaKey">;
 
 function describe(event: KeyPress): string {
-  const key = event.code === "Backslash" ? "Backslash" : event.key.toUpperCase();
+  const key = event.key.toUpperCase();
   return [event.ctrlKey && "Ctrl", event.altKey && "Alt", event.shiftKey && "Shift", key]
     .filter(Boolean)
     .join("+");
