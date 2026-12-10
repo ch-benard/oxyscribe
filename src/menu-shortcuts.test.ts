@@ -15,7 +15,7 @@ describe("menuItemFor", () => {
   it("maps menu accelerators to their menu item", () => {
     expect(menuItemFor(press("s", { ctrl: true }))).toBe("save");
     expect(menuItemFor(press("S", { ctrl: true, shift: true }))).toBe("save_as");
-    expect(menuItemFor(press("e", { ctrl: true, alt: true }))).toBe("export_html");
+    expect(menuItemFor(press("H", { ctrl: true, shift: true }))).toBe("export_html");
     expect(menuItemFor(press("\\", { ctrl: true }))).toBe("toggle_preview");
   });
 
@@ -25,5 +25,6 @@ describe("menuItemFor", () => {
     expect(menuItemFor(press("z", { ctrl: true }))).toBeUndefined();
     expect(menuItemFor(press("s", { ctrl: true, alt: true }))).toBeUndefined();
     expect(menuItemFor(press("#", { ctrl: true }))).toBeUndefined();
+    expect(menuItemFor(press("€", { ctrl: true, alt: true }))).toBeUndefined();
   });
 });

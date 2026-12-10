@@ -30,7 +30,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         .item(&item("save", label.save, "CmdOrCtrl+S")?)
         .item(&item("save_as", label.save_as, "CmdOrCtrl+Shift+S")?)
         .separator()
-        .item(&item("export_html", label.export_html, "CmdOrCtrl+Alt+E")?)
+        .item(&item("export_html", label.export_html, "CmdOrCtrl+Shift+H")?)
         .item(&item(PRINT, label.print, "CmdOrCtrl+P")?)
         .separator()
         .item(&item("quit", label.quit, "CmdOrCtrl+Q")?)

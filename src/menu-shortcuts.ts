@@ -9,7 +9,7 @@ const MENU_SHORTCUTS: Record<string, string> = {
   open: "Ctrl+O",
   save: "Ctrl+S",
   save_as: "Ctrl+Shift+S",
-  export_html: "Ctrl+Alt+E",
+  export_html: "Ctrl+Shift+H",
   quit: "Ctrl+Q",
   cycle_theme: "Ctrl+Shift+T",
   toggle_editor: "Ctrl+Shift+P",

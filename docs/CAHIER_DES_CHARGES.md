@@ -134,7 +134,7 @@ Choisis selon les conventions les plus répandues : traitements de texte (Word, 
 | Enregistrer sous | `Ctrl+Shift+S` |
 | Fermer le fichier | `Ctrl+W` |
 | Exporter en PDF / imprimer | `Ctrl+P` |
-| Exporter en HTML | `Ctrl+Alt+E` |
+| Exporter en HTML | `Ctrl+Shift+H` (`Ctrl+Alt+E` tape `€` en AZERTY sous Windows) |
 | Quitter | `Ctrl+Q` |
 
 ### Édition
