@@ -1,4 +1,7 @@
+use std::ffi::OsString;
 use std::path::{Path, PathBuf};
+
+use tauri::Url;
 
 use crate::strings::{self, APP_NAME};
 
@@ -14,6 +17,20 @@ const PAGE_CSS: &str = "body {
   background: var(--bg);
 }
 ";
+
+/// File to open at startup: the first command-line argument that is not an option.
+/// File managers pass either a path (`%f`) or a `file://` URI (`%u`); with `%f` they start
+/// one instance per selected file.
+pub fn startup_path(args: impl IntoIterator<Item = OsString>) -> Option<PathBuf> {
+    let arg = args
+        .into_iter()
+        .find(|arg| !arg.to_string_lossy().starts_with('-'))?;
+    let path = match arg.to_str() {
+        Some(uri) if uri.starts_with("file://") => Url::parse(uri).ok()?.to_file_path().ok()?,
+        _ => PathBuf::from(arg),
+    };
+    Some(std::path::absolute(&path).unwrap_or(path))
+}
 
 /// File name shown in the window title and dialogs.
 pub fn display_name(path: Option<&Path>) -> String {
@@ -88,6 +105,36 @@ fn escape_html(text: &str) -> String {
 mod tests {
     use super::*;
     use std::fs;
+
+    fn args(values: &[&str]) -> Vec<OsString> {
+        values.iter().map(OsString::from).collect()
+    }
+
+    #[test]
+    fn startup_path_is_the_first_non_option_argument() {
+        assert_eq!(startup_path(args(&[])), None);
+        assert_eq!(startup_path(args(&["--flag"])), None);
+        assert_eq!(
+            startup_path(args(&["--flag", "/notes/a.md", "/notes/b.md"])),
+            Some(PathBuf::from("/notes/a.md"))
+        );
+    }
+
+    #[test]
+    fn startup_path_accepts_file_uris() {
+        assert_eq!(
+            startup_path(args(&["file:///notes/my%20notes.md"])),
+            Some(PathBuf::from("/notes/my notes.md"))
+        );
+        assert_eq!(startup_path(args(&["file://host/notes.md"])), None);
+    }
+
+    #[test]
+    fn startup_path_is_made_absolute() {
+        let path = startup_path(args(&["notes.md"])).unwrap();
+        assert!(path.is_absolute());
+        assert!(path.ends_with("notes.md"));
+    }
 
     #[test]
     fn names_fall_back_to_untitled() {

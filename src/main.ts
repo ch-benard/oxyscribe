@@ -9,8 +9,9 @@ import { initSplitter } from "./splitter";
 import { appTitle, strings, welcomeDocument } from "./strings";
 import { initTheme } from "./theme";
 import { initToolbar } from "./toolbar";
+import { initView } from "./view";
 
-window.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("DOMContentLoaded", async () => {
   const layout = document.querySelector<HTMLElement>(".workspace")!;
   const editorPane = layout.querySelector<HTMLElement>(".editor-pane")!;
   const previewPane = layout.querySelector<HTMLElement>(".preview-pane")!;
@@ -27,7 +28,9 @@ window.addEventListener("DOMContentLoaded", () => {
   applyLabels();
 
   const preview = createPreview(previewPane);
-  const editor = createEditor(editorPane, welcomeDocument, (doc) => {
+  // File passed on the command line (double-click in a file manager); read errors are shown by Rust.
+  const startupDocument = await invoke<string | null>("open_startup_document").catch(() => null);
+  const editor = createEditor(editorPane, startupDocument ?? welcomeDocument, (doc) => {
     preview.scheduleRender(doc);
     actions.markModified();
   });
@@ -35,16 +38,7 @@ window.addEventListener("DOMContentLoaded", () => {
   void preview.render(editor.getDocument());
   void invoke("set_modified", { modified: false });
 
-  // Keep at least one pane visible; restore the check mark when blocked.
-  const toggleEditor = () => {
-    const hide = !layout.classList.contains("editor-hidden");
-    if (hide && layout.classList.contains("preview-hidden")) {
-      void invoke("set_view_checked", { id: "toggle_editor", checked: true });
-      return;
-    }
-    layout.classList.toggle("editor-hidden", hide);
-    if (!hide) editor.view.focus();
-  };
+  const view = initView(layout, () => editor.view.focus());
 
   syncScroll(editor.view.scrollDOM, previewPane);
   initSplitter(layout, splitter);
@@ -56,10 +50,9 @@ window.addEventListener("DOMContentLoaded", () => {
     actions,
     editor,
     initTheme(editor),
-    initToolbar(toolbarRoot, editor.view, toggleEditor),
+    initToolbar(toolbarRoot, editor.view, () => view.toggleEditor()),
     initPreferences(() => editor.view.focus()),
-    layout,
-    toggleEditor,
+    view,
   );
   editor.view.focus();
 });

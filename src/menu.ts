@@ -1,4 +1,3 @@
-import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { redo, undo } from "@codemirror/commands";
 import { openSearchPanel } from "@codemirror/search";
@@ -8,6 +7,7 @@ import { onLanguageChange } from "./i18n";
 import type { Preferences } from "./preferences";
 import type { ThemeController } from "./theme";
 import type { Toolbar } from "./toolbar";
+import type { ViewController } from "./view";
 
 /** Runs the native menu items (built in `src-tauri/src/menu.rs`). */
 export function initMenu(
@@ -16,17 +16,13 @@ export function initMenu(
   theme: ThemeController,
   toolbar: Toolbar,
   preferences: Preferences,
-  workspace: HTMLElement,
-  toggleEditor: () => void,
+  view: ViewController,
 ): void {
   // The menu is rebuilt with default check marks when the language changes.
   onLanguageChange(() => {
     theme.syncMenu();
     toolbar.syncMenu();
-    const editorVisible = !workspace.classList.contains("editor-hidden");
-    void invoke("set_view_checked", { id: "toggle_editor", checked: editorVisible });
-    const previewVisible = !workspace.classList.contains("preview-hidden");
-    void invoke("set_view_checked", { id: "toggle_preview", checked: previewVisible });
+    view.syncMenu();
   });
 
   const handlers: Record<string, () => void> = {
@@ -41,16 +37,8 @@ export function initMenu(
     find: () => openSearchPanel(editor.view),
     preferences: () => preferences.open(),
     toggle_toolbar: () => toolbar.toggle(),
-    toggle_editor: toggleEditor,
-    toggle_preview: () => {
-      // Keep at least one pane visible; restore the check mark when blocked.
-      const hide = !workspace.classList.contains("preview-hidden");
-      if (hide && workspace.classList.contains("editor-hidden")) {
-        void invoke("set_view_checked", { id: "toggle_preview", checked: true });
-        return;
-      }
-      workspace.classList.toggle("preview-hidden", hide);
-    },
+    toggle_editor: () => view.toggleEditor(),
+    toggle_preview: () => view.togglePreview(),
     theme_system: () => theme.set("system"),
     theme_light: () => theme.set("light"),
     theme_dark: () => theme.set("dark"),

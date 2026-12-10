@@ -6,6 +6,29 @@
   line-height: 1.5;
   color: var(--text);
   background: var(--bg);
+  --syntax-heading: #0550ae;
+  --syntax-strong: #1f2328;
+  --syntax-emphasis: #8250df;
+  --syntax-strike: #59636e;
+  --syntax-link: #0969da;
+  --syntax-url: #0a7d70;
+  --syntax-marker: #8c959f;
+  --syntax-quote: #59636e;
+  --syntax-label: #6639ba;
+  --syntax-escape: #cf222e;
+}
+
+:root[data-theme="dark"] {
+  --syntax-heading: #e5c07b;
+  --syntax-strong: #e6e6e6;
+  --syntax-emphasis: #c678dd;
+  --syntax-strike: #7f848e;
+  --syntax-link: #61afef;
+  --syntax-url: #56b6c2;
+  --syntax-marker: #6b717d;
+  --syntax-quote: #8b929e;
+  --syntax-label: #e5c07b;
+  --syntax-escape: #56b6c2;
 }
 
 * {

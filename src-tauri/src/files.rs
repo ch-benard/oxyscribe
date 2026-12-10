@@ -87,6 +87,20 @@ fn write_and_record(
     Ok(())
 }
 
+fn read_and_record(
+    window: &WebviewWindow,
+    state: &SharedState,
+    path: PathBuf,
+) -> Result<String, String> {
+    let content = fs::read_to_string(&path)
+        .map_err(|error| show_error(window, strings::current().open_failed(&path, &error)))?;
+    update(window, state, |doc| {
+        doc.path = Some(path);
+        doc.modified = false;
+    });
+    Ok(content)
+}
+
 fn save_as(window: &WebviewWindow, state: &SharedState, content: &str) -> Result<bool, String> {
     let current = lock(state).path.clone();
     let file_name = current.as_deref().and_then(Path::file_name).map_or_else(
@@ -135,13 +149,20 @@ pub async fn open_document(
     let Some(path) = into_path(picked)? else {
         return Ok(None);
     };
-    let content = fs::read_to_string(&path)
-        .map_err(|error| show_error(&window, strings::current().open_failed(&path, &error)))?;
-    update(&window, &state, |doc| {
-        doc.path = Some(path);
-        doc.modified = false;
-    });
-    Ok(Some(content))
+    read_and_record(&window, &state, path).map(Some)
+}
+
+/// Opens the file passed on the command line, e.g. by a file manager on double-click.
+/// Returns `None` when the application was started without a file.
+#[tauri::command]
+pub async fn open_startup_document(
+    window: WebviewWindow,
+    state: State<'_, SharedState>,
+) -> Result<Option<String>, String> {
+    let Some(path) = document::startup_path(std::env::args_os().skip(1)) else {
+        return Ok(None);
+    };
+    read_and_record(&window, &state, path).map(Some)
 }
 
 /// Returns `false` if the user cancelled the "Save As" dialog of a new document.

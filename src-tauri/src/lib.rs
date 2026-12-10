@@ -35,6 +35,7 @@ pub fn run() {
             files::new_document,
             files::set_modified,
             files::open_document,
+            files::open_startup_document,
             files::save_document,
             files::save_document_as,
             files::export_html,
