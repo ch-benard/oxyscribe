@@ -45,6 +45,14 @@
         "mimeType": "text/markdown",
         "role": "Editor"
       }
-    ]
+    ],
+    "linux": {
+      "deb": {
+        "desktopTemplate": "oxyscribe.desktop"
+      },
+      "rpm": {
+        "desktopTemplate": "oxyscribe.desktop"
+      }
+    }
   }
 }
