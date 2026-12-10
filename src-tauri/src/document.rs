@@ -19,7 +19,8 @@ const PAGE_CSS: &str = "body {
 ";
 
 /// File to open at startup: the first command-line argument that is not an option.
-/// File managers pass either a path (`%f`, `%F`) or a `file://` URI (`%u`, `%U`).
+/// File managers pass either a path (`%f`) or a `file://` URI (`%u`); with `%f` they start
+/// one instance per selected file.
 pub fn startup_path(args: impl IntoIterator<Item = OsString>) -> Option<PathBuf> {
     let arg = args
         .into_iter()
