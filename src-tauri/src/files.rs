@@ -11,7 +11,7 @@ use tauri_plugin_dialog::{
     MessageDialogResult,
 };
 
-use crate::{document, markdown, strings};
+use crate::{document, strings};
 
 pub const CLOSE_REQUESTED_EVENT: &str = "close-requested";
 
@@ -192,7 +192,7 @@ pub async fn save_document_as(
 pub async fn export_html(
     window: WebviewWindow,
     state: State<'_, SharedState>,
-    content: String,
+    body: String,
 ) -> Result<bool, String> {
     let current = lock(&state).path.clone();
     let picked = file_dialog(&window, current.as_deref())
@@ -204,10 +204,9 @@ pub async fn export_html(
         return Ok(false);
     };
     let path = document::resolve_save_path(path, "html");
-    let html = document::html_document(
-        &document::title(current.as_deref()),
-        &markdown::render(&content),
-    );
+    // `body` comes from `render_markdown`, plus the SVG of the Mermaid diagrams drawn by the
+    // frontend (which the HTML sanitizer would strip).
+    let html = document::html_document(&document::title(current.as_deref()), &body);
     fs::write(&path, html)
         .map_err(|error| show_error(&window, strings::current().export_failed(&path, &error)))?;
     Ok(true)
