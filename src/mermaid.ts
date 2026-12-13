@@ -35,9 +35,12 @@ async function draw(source: string, theme: DiagramTheme): Promise<string> {
   return svg;
 }
 
-/** Diagrams are drawn one at a time, as the theme is a global Mermaid setting. */
-function toSvg(source: string, theme: DiagramTheme): Promise<string> {
-  const key = `${theme}\n${source}`;
+/**
+ * Diagrams are drawn one at a time, as the theme is a global Mermaid setting. Each copy of a
+ * diagram in a document gets its own drawing, so that the SVG element IDs stay unique.
+ */
+function toSvg(source: string, theme: DiagramTheme, copy: number): Promise<string> {
+  const key = `${theme}\n${copy}\n${source}`;
   let svg = cache.get(key);
   if (!svg) {
     if (cache.size >= CACHE_LIMIT) cache.clear();
@@ -51,13 +54,17 @@ function toSvg(source: string, theme: DiagramTheme): Promise<string> {
 /** Replaces the ```mermaid code blocks under `root` with their diagram. */
 export async function renderDiagrams(root: ParentNode, theme: DiagramTheme): Promise<void> {
   const blocks = [...root.querySelectorAll<HTMLElement>(BLOCK_SELECTOR)];
+  const copies = new Map<string, number>();
   await Promise.all(
     blocks.map(async (code) => {
       const pre = code.parentElement!;
+      const source = code.textContent ?? "";
+      const copy = copies.get(source) ?? 0;
+      copies.set(source, copy + 1);
       try {
         const diagram = document.createElement("div");
         diagram.className = "mermaid-diagram";
-        diagram.innerHTML = await toSvg(code.textContent ?? "", theme);
+        diagram.innerHTML = await toSvg(source, theme, copy);
         pre.replaceWith(diagram);
       } catch (error) {
         const message = document.createElement("p");
