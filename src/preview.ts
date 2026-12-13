@@ -12,10 +12,7 @@ export interface Preview {
 }
 
 /** Sanitized HTML of `source`, with its Mermaid diagrams drawn. */
-async function renderToFragment(
-  source: string,
-  theme: DiagramTheme,
-): Promise<HTMLElement> {
+async function renderToFragment(source: string, theme: DiagramTheme): Promise<HTMLElement> {
   const container = document.createElement("div");
   container.innerHTML = await invoke<string>("render_markdown", { source });
   await renderDiagrams(container, theme);
@@ -44,8 +41,7 @@ export function createPreview(element: HTMLElement): Preview {
       const fragment = await renderToFragment(source, currentTheme());
       if (request === latest) element.replaceChildren(...fragment.childNodes);
     } catch (error) {
-      if (request === latest)
-        element.textContent = `${strings.previewError} ${error}`;
+      if (request === latest) element.textContent = `${strings.previewError} ${error}`;
     }
   }
 
@@ -61,11 +57,10 @@ export function createPreview(element: HTMLElement): Preview {
     }
   });
 
-  // Also covers a render still in flight, e.g. the first one, made before the saved theme is applied.
-  new MutationObserver(() => void render(lastSource)).observe(
-    document.documentElement,
-    { attributeFilter: ["data-theme"] },
-  );
+  // Also covers a render still in flight, such as the first one, made before initTheme runs.
+  new MutationObserver(() => void render(lastSource)).observe(document.documentElement, {
+    attributeFilter: ["data-theme"],
+  });
 
   return {
     render,
@@ -85,8 +80,7 @@ function scrollToAnchor(root: HTMLElement, id: string): void {
 
 export function syncScroll(source: HTMLElement, target: HTMLElement): void {
   source.addEventListener("scroll", () => {
-    const ratio =
-      source.scrollTop / Math.max(1, source.scrollHeight - source.clientHeight);
+    const ratio = source.scrollTop / Math.max(1, source.scrollHeight - source.clientHeight);
     target.scrollTop = ratio * (target.scrollHeight - target.clientHeight);
   });
 }
