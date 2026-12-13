@@ -147,6 +147,22 @@
   --alert-color: #cf222e;
 }
 
+.markdown-body .mermaid-diagram {
+  margin-bottom: 1em;
+  text-align: center;
+}
+
+.markdown-body .mermaid-diagram svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.markdown-body .mermaid-error {
+  color: #cf222e;
+  font-size: 85%;
+  white-space: pre-wrap;
+}
+
 /* Dark theme (preview only: exports and printing stay light). Matches CodeMirror One Dark. */
 @media screen {
   :root[data-theme="dark"] {

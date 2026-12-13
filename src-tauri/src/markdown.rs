@@ -74,6 +74,13 @@ mod tests {
     }
 
     #[test]
+    fn keeps_mermaid_blocks_for_the_frontend() {
+        let html = render("```mermaid\ngraph TB\n  A --> B\n```");
+        assert!(html.contains(r#"<pre><code class="language-mermaid">"#));
+        assert!(html.contains("A --&gt; B"));
+    }
+
+    #[test]
     fn hides_front_matter() {
         let html = render("---\ntitle: Hello\n---\n\nBody");
         assert!(!html.contains("title: Hello"));
