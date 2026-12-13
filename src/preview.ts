@@ -68,6 +68,8 @@ export function createPreview(element: HTMLElement): Preview {
   return {
     render,
     scheduleRender(source) {
+      // A theme change before the timer fires renders this newer source.
+      lastSource = source;
       window.clearTimeout(timer);
       timer = window.setTimeout(() => void render(source), RENDER_DELAY_MS);
     },
