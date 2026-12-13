@@ -31,14 +31,16 @@ export function createPreview(element: HTMLElement): Preview {
   let timer: number | undefined;
   let latest = 0;
   let lastSource = "";
+  let lastTheme: DiagramTheme | undefined;
 
   async function render(source: string): Promise<void> {
     window.clearTimeout(timer);
     const request = ++latest;
     lastSource = source;
+    lastTheme = currentTheme();
     try {
       // Built off-page so the diagram source never flashes before the diagram.
-      const fragment = await renderToFragment(source, currentTheme());
+      const fragment = await renderToFragment(source, lastTheme);
       if (request === latest) element.replaceChildren(...fragment.childNodes);
     } catch (error) {
       if (request === latest) element.textContent = `${strings.previewError} ${error}`;
@@ -58,9 +60,10 @@ export function createPreview(element: HTMLElement): Preview {
   });
 
   // Also covers a render still in flight, such as the first one, made before initTheme runs.
-  new MutationObserver(() => void render(lastSource)).observe(document.documentElement, {
-    attributeFilter: ["data-theme"],
-  });
+  // The theme is checked as it can be set again to the same value (window focus).
+  new MutationObserver(() => {
+    if (currentTheme() !== lastTheme) void render(lastSource);
+  }).observe(document.documentElement, { attributeFilter: ["data-theme"] });
 
   return {
     render,
