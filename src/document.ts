@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { Editor } from "./editor";
-import type { Preview } from "./preview";
+import { exportBody, type Preview } from "./preview";
 
 type DiscardChoice = "save" | "discard" | "cancel";
 type SaveCommand = "save_document" | "save_document_as";
@@ -78,7 +78,9 @@ export function createDocumentActions(editor: Editor, preview: Preview): Documen
     }),
     save: exclusive(() => save("save_document")),
     saveAs: exclusive(() => save("save_document_as")),
-    exportHtml: exclusive(() => invoke("export_html", { content: editor.getDocument() })),
+    exportHtml: exclusive(async () =>
+      invoke("export_html", { body: await exportBody(editor.getDocument()) }),
+    ),
     quit: exclusive(async () => {
       if (await confirmDiscard()) await invoke("quit");
     }),

@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
+import { renderDiagrams, type DiagramTheme } from "./mermaid";
 import { strings } from "./strings";
 
 const RENDER_DELAY_MS = 150;
@@ -10,16 +11,37 @@ export interface Preview {
   scheduleRender(source: string): void;
 }
 
+/** Sanitized HTML of `source`, with its Mermaid diagrams drawn. */
+async function renderToFragment(source: string, theme: DiagramTheme): Promise<HTMLElement> {
+  const container = document.createElement("div");
+  container.innerHTML = await invoke<string>("render_markdown", { source });
+  await renderDiagrams(container, theme);
+  return container;
+}
+
+/** Body of the HTML export, which always uses the light theme. */
+export async function exportBody(source: string): Promise<string> {
+  return (await renderToFragment(source, "light")).innerHTML;
+}
+
+const currentTheme = (): DiagramTheme =>
+  document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+
 export function createPreview(element: HTMLElement): Preview {
   let timer: number | undefined;
   let latest = 0;
+  let lastSource = "";
+  let lastTheme: DiagramTheme | undefined;
 
   async function render(source: string): Promise<void> {
     window.clearTimeout(timer);
     const request = ++latest;
+    lastSource = source;
+    lastTheme = currentTheme();
     try {
-      const html = await invoke<string>("render_markdown", { source });
-      if (request === latest) element.innerHTML = html;
+      // Built off-page so the diagram source never flashes before the diagram.
+      const fragment = await renderToFragment(source, lastTheme);
+      if (request === latest) element.replaceChildren(...fragment.childNodes);
     } catch (error) {
       if (request === latest) element.textContent = `${strings.previewError} ${error}`;
     }
@@ -37,9 +59,17 @@ export function createPreview(element: HTMLElement): Preview {
     }
   });
 
+  // Also covers a render still in flight, such as the first one, made before initTheme runs.
+  // The theme is checked as it can be set again to the same value (window focus).
+  new MutationObserver(() => {
+    if (currentTheme() !== lastTheme) void render(lastSource);
+  }).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+
   return {
     render,
     scheduleRender(source) {
+      // A theme change before the timer fires renders this newer source.
+      lastSource = source;
       window.clearTimeout(timer);
       timer = window.setTimeout(() => void render(source), RENDER_DELAY_MS);
     },
